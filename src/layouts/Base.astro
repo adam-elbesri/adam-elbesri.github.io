@@ -32,6 +32,7 @@ const nav = [
     <script is:inline>
       try { const m = localStorage.getItem('mode'); if (m === 'clair' || m === 'sombre') document.documentElement.dataset.mode = m; } catch {}
     </script>
+    {Astro.url.pathname === '/' && <meta name="google-site-verification" content="aduNR3aiG9BC29NTuQtjO6Inpk_EGyDooEyTHypUn1E" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
