@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import Commande from '../../components/Commande.astro';
+import ListeArticles from '../../components/ListeArticles.astro';
+import Base from '../../layouts/Base.astro';
+import { dureeLecture, formatDate, getArticles, getCouleurs } from '../../data/site';
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((article) => ({ params: { id: article.id }, props: { article } }));
+}
+const { article } = Astro.props;
+const { data } = article;
+const { Content, headings } = await render(article);
+const couleur = (await getCouleurs())[article.id];
+const proximite = (a: typeof article) => a.data.themes.filter((t) => data.themes.includes(t)).length;
+const suite = (await getArticles()).filter((a) => a.id !== article.id).sort((a, b) => proximite(b) - proximite(a)).slice(0, 2);
+const sommaire = headings.filter((h) => h.depth === 2);
+---
+<Base transition={`article-${article.id}`} couleur={couleur} titre={data.titre} description={data.description} article={{ date: data.date, maj: data.maj }}>
+  <div slot="tete">
+      <p class="retour"><a href="/">Tous les articles</a></p>
+      <h1>{data.titre}</h1>
+      <p class="intro">{data.description}</p>
+      <p class="date">
+        {data.type === 'tutoriel' ? 'Tutoriel publié' : 'Découverte publiée'} le <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>{data.maj && <>, mis à jour le <time datetime={data.maj.toISOString()}>{formatDate(data.maj)}</time></>}, {dureeLecture(article.body)} min de lecture
+      </p>
+      {data.cle && <div class="cle"><Commande texte={data.cle} /></div>}
+  </div>
+  <article>
+    <div class="corps">
+      {sommaire.length > 2 && (
+        <nav aria-label="Sommaire">
+          <details open>
+          <summary>Sommaire</summary>
+          <ul>{sommaire.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </details>
+        </nav>
+      )}
+      <div class="prose"><Content /></div>
+    </div>
+    {data.themes.length > 0 && (
+      <footer>Thèmes : {data.themes.map((t, i) => <>{i > 0 && ', '}<a href={`/themes/${t}/`}>{t}</a></>)}</footer>
+    )}
+  </article>
+  {suite.length > 0 && (
+    <section class="suite ecran" aria-labelledby="titre-suite">
+      <h2 id="titre-suite">À lire ensuite</h2>
+      <ListeArticles articles={suite} />
+    </section>
+  )}
+</Base>
+<script>
+  import { brancher } from '../../scripts/copier';
+
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    // Défilement horizontal accessible au clavier.
+    pre.tabIndex = 0;
+    const bloc = document.createElement('div');
+    bloc.className = 'bloc-code';
+    const barre = document.createElement('div');
+    barre.className = 'barre';
+    const langage = document.createElement('span');
+    const nom = pre.dataset.language ?? '';
+    langage.textContent = nom === 'text' || nom === 'plaintext' ? '' : nom;
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.textContent = 'Copier';
+    barre.append(langage, bouton);
+    pre.replaceWith(bloc);
+    bloc.append(barre, pre);
+    brancher(bouton, () => pre.innerText.trimEnd());
+  }
+
+  // Sommaire : replié sur petit écran, et la section en cours de lecture est signalée.
+  const sommaire = document.querySelector<HTMLDetailsElement>('.corps nav details');
+  if (sommaire) {
+    if (matchMedia('(max-width: 60rem)').matches) sommaire.open = false;
+    const titres = [...document.querySelectorAll<HTMLElement>('.prose h2')];
+    const situer = () => {
+      const finDePage = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      const courant = finDePage ? titres.at(-1) : titres.findLast((t) => t.getBoundingClientRect().top < innerHeight * 0.3);
+      for (const lien of sommaire.querySelectorAll('a')) {
+        if (courant && decodeURIComponent(lien.hash.slice(1)) === courant.id) lien.setAttribute('aria-current', 'true');
+        else lien.removeAttribute('aria-current');
+      }
+    };
+    addEventListener('scroll', situer, { passive: true });
+    situer();
+  }
+</script>
+<style>
+  h1 { max-width: 22ch; }
+  .date { margin-top: 1rem; }
+  .retour { margin-bottom: 1.25rem; }
+  .cle { margin-top: 1.75rem; font-size: 1rem; }
+  .cle :global(.commande) { font-size: clamp(1rem, 0.85rem + 0.6vw, 1.25rem); padding: 0.7rem 0.8rem 0.7rem 1.25rem; }
+  .suite { margin-top: clamp(4rem, 8vw, 6rem); }
+  .corps { display: grid; grid-template-columns: minmax(0, 44rem) minmax(0, 1fr); gap: 4rem; }
+  .prose { grid-column: 1; grid-row: 1; font-size: 1.125rem; line-height: 1.7; }
+  .corps nav { grid-column: 2; grid-row: 1; font-size: 0.95rem; line-height: 1.4; }
+  details { position: sticky; top: 1.5rem; }
+  summary { font-weight: 650; cursor: pointer; padding-block: 0.5rem; }
+  .corps nav ul { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+  .corps nav a { display: block; padding: 0.45rem 0 0.45rem 0.9rem; border-left: 3px solid var(--trait); color: var(--discret); text-decoration: none; }
+  .corps nav a:hover { text-decoration: underline; }
+  .corps nav a[aria-current] { border-color: var(--encre); color: var(--encre); font-weight: 600; }
+  footer { margin-top: 3rem; }
+  @media (max-width: 60rem) {
+    .corps { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .corps nav, .prose { grid-column: 1; grid-row: auto; }
+    details { position: static; border: 1px solid var(--trait); border-radius: 8px; padding: 0.4rem 1rem; }
+    details[open] { padding-bottom: 1rem; }
+  }
+  .prose :global(> * + *) { margin-top: 1.15rem; }
+  .prose :global(h2) { margin-top: 2.75rem; }
+  .prose :global(h3) { margin-top: 2rem; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.4rem; margin-bottom: 0; }
+  .prose :global(li + li) { margin-top: 0.4rem; }
+  .prose :global(img) { display: block; max-width: 100%; height: auto; border: 1px solid var(--trait); border-radius: 8px; }
+  .prose :global(p:has(> img)) { margin-block: 2rem; }
+  .prose :global(p > img + em), .prose :global(p > img ~ em) { display: block; margin-top: 0.6rem; font-style: normal; font-size: 0.95rem; line-height: 1.5; color: var(--discret); }
+  .prose :global(code) { font-family: var(--mono); font-size: 0.88em; overflow-wrap: anywhere; }
+  .prose :global(:not(pre) > code) { background: var(--code); padding: 0.12em 0.35em; border-radius: 3px; }
+  .prose :global(pre) { overflow-x: auto; padding: 1.1rem 1.25rem; border-radius: 8px; background: var(--code) !important; font-size: 1.05rem; line-height: 1.65; }
+  .prose :global(pre code) { overflow-wrap: normal; }
+  .prose :global(pre span) { color: light-dark(var(--shiki-light), var(--shiki-dark)); }
+  .prose :global(.bloc-code) { border-radius: 8px; background: var(--code); }
+  .prose :global(.bloc-code pre) { margin: 0; padding-top: 0.25rem; }
+  .prose :global(.barre) { display: flex; justify-content: space-between; align-items: center; padding: 0 0.5rem 0 1.25rem; font-size: 0.9rem; color: var(--discret); }
+  .prose :global(.bloc-code button) { min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; color: inherit; font: 600 0.95rem var(--texte); cursor: pointer; }
+  .prose :global(.bloc-code button:hover) { color: var(--encre); text-decoration: underline; }
+  .prose :global(blockquote) { margin-inline: 0; padding-left: 1rem; border-left: 4px solid var(--rose); }
+  .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; }
+  .prose :global(th), .prose :global(td) { text-align: left; vertical-align: top; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--trait); }
+</style>

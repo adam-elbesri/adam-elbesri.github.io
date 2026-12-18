@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dureeLecture, formatDate, getCouleurs } from '../data/site';
+interface Props { articles: CollectionEntry<'articles'>[]; niveau?: 'h2' | 'h3' }
+const { articles, niveau: Titre = 'h3' } = Astro.props;
+const couleurs = await getCouleurs();
+---
+<ul>
+  {articles.map(({ id, data, body }) => (
+    <li class:list={['aplat', couleurs[id]]} style={`view-transition-name: article-${id}`}>
+      <Titre><a href={`/articles/${id}/`}>{data.titre}</a></Titre>
+      <p class="resume">{data.description}</p>
+      {data.cle && <p class="commande">{data.cle}</p>}
+      <p class="meta">
+        {data.type === 'tutoriel' ? 'Tutoriel' : 'Découverte'} du <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>, {dureeLecture(body)} min de lecture{data.brouillon && ' (brouillon)'}
+      </p>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  li { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.4rem, 3vw, 2.25rem); border-radius: 12px; }
+  /* Avec un nombre impair d'articles, le plus récent prend toute la largeur. */
+  li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  h2, h3 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); font-weight: 800; }
+  a { text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+  li:hover a { text-decoration: underline; text-decoration-thickness: 3px; }
+  a:focus-visible { outline: none; }
+  a:focus-visible::after { outline: 3px solid var(--encre); outline-offset: 3px; }
+  .resume { max-width: 36rem; margin-block: 0.9rem 1.5rem; }
+  .commande { margin-top: auto; }
+  .meta { margin-top: 1.1rem; font-size: 0.95rem; }
+  @media (max-width: 48rem) { ul { grid-template-columns: minmax(0, 1fr); } }
+</style>

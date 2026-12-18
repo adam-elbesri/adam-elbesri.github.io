@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { competences, experiences, formations, langues, titre } from '../data/cv';
+---
+<Base couleur="ciel" titre="CV" description={`CV d’${site.nom}, ${titre.toLowerCase().replace('php, symfony et react', 'PHP, Symfony et React')}, à Paris.`}>
+  <div slot="tete">
+    <h1>{site.nom}</h1>
+    <p class="intro">{titre}, à Paris.</p>
+    <p class="contact"><a href={site.linkedin}>linkedin.com/in/adam-el-besri</a> <a href={site.github}>github.com/adam-elbesri</a></p>
+    <button class="bouton ecran" type="button" id="imprimer">Imprimer ou enregistrer en PDF</button>
+  </div>
+
+  <h2>Compétences</h2>
+  <dl>{competences.map((c) => <div><dt>{c.domaine}</dt><dd>{c.liste}</dd></div>)}</dl>
+
+  <h2>Expériences</h2>
+  {experiences.map((e) => (
+    <section>
+      <div class="repere">
+        <p class="discret">{e.periode}</p>
+        {e.logo && <e.logo class="logo" preserveAspectRatio="xMinYMid meet" aria-hidden="true" />}
+      </div>
+      <div class="detail">
+        <h3>{e.client}</h3>
+        <p class="poste">{e.poste}</p>
+        <p>{e.contexte}</p>
+        <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
+        <p class="discret">{e.technos}</p>
+      </div>
+    </section>
+  ))}
+
+  <h2>Formations</h2>
+  <ul class="simple">{formations.map((f) => <li><strong>{f.nom}</strong>, {f.lieu}</li>)}</ul>
+
+  <h2>Langues</h2>
+  <p class="langues">{langues.join(', ')}</p>
+</Base>
+<script>
+  document.getElementById('imprimer')?.addEventListener('click', () => window.print());
+</script>
+<style>
+  .contact { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.75rem; }
+  .bouton { margin-top: 1.75rem; }
+  h2 { margin: 3.5rem 0 1.25rem; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: 1.45rem; margin-bottom: 0.2rem; }
+  section { display: grid; grid-template-columns: 13rem 1fr; gap: 0.25rem 2rem; padding-block: 2rem; border-top: 1px solid var(--trait); }
+  section .detail { max-width: 42rem; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.25rem 2rem; margin: 0; }
+  dt { font-weight: 650; }
+  dd { margin: 0; color: var(--discret); }
+  .logo { display: block; width: 9rem; height: 3.75rem; margin-top: 0.9rem; }
+  .poste { font-weight: 600; margin-bottom: 0.5rem; }
+  ul { margin: 0.75rem 0; padding-left: 1.2rem; }
+  .simple { list-style: none; padding: 0; }
+  @media screen and (max-width: 40rem) { section { grid-template-columns: 1fr; } .repere { margin-bottom: 0.75rem; } }
+  @media print {
+    h2 { margin: 8pt 0 3pt; font-size: 12pt; break-after: avoid; }
+    h3 { font-size: 11pt; }
+    section { padding-block: 4pt; grid-template-columns: 6rem 1fr; gap: 0 1rem; break-inside: avoid; }
+    section .detail { max-width: none; }
+    .contact { margin: 2pt 0 8pt; }
+    dl { grid-template-columns: 1fr; gap: 1pt; }
+    dl div { display: grid; grid-template-columns: 8rem 1fr; }
+    .logo { width: 4.8rem; height: 1.9rem; margin-top: 3pt; }
+    ul { margin: 2pt 0; }
+    li + li { margin-top: 0; }
+    .poste { margin-bottom: 2pt; }
+    .intro { font-size: 10.5pt; margin-top: 4pt; max-width: none; }
+  }
+</style>

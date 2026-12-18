@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { projets } from '../data/projets';
+import { getArticles } from '../data/site';
+const publies = new Set((await getArticles()).map((a) => a.id));
+---
+<Base couleur="menthe" titre="Projets" description="Les projets open source d’Adam El Besri : applications web et extension Firefox.">
+  <div slot="tete">
+    <h1>Projets</h1>
+    <p class="intro">Des outils que j’ai construits. Le code est ouvert.</p>
+  </div>
+  {projets.map((p, i) => (
+    <section>
+      <div class:list={['visuel', 'aplat', p.couleur]}>
+        {p.capture && <Image src={p.capture.image} alt={p.capture.alt} widths={[480, 800, 1200]} sizes="(max-width: 56rem) 90vw, 34rem" loading={i === 0 ? 'eager' : 'lazy'} />}
+        {p.icone && <img class="icone" src={p.icone} alt="" width="128" height="128" loading="lazy" />}
+      </div>
+      <div>
+        <h2>{p.nom}</h2>
+        <p class="resume">{p.resume}</p>
+        <p class="discret">{p.technos.join(', ')}</p>
+        <p class="liens">
+          {p.demo && <a class="bouton" href={p.demo}>Essayer {p.nom}</a>}
+          <a href={p.code}>Voir le code<span class="lecteur"> de {p.nom}</span></a>
+          {p.article && publies.has(p.article) && <a href={`/articles/${p.article}/`}>Lire l’article<span class="lecteur"> lié à {p.nom}</span></a>}
+        </p>
+      </div>
+    </section>
+  ))}
+</Base>
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 1.75rem clamp(2rem, 5vw, 4rem); }
+  section + section { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .visuel { display: grid; place-items: center; aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; padding: 1.75rem; }
+  .visuel:has(picture, img:not(.icone)) { padding: 2rem 2rem 0; place-items: start center; }
+  .visuel img:not(.icone) { display: block; width: 100%; height: auto; border-radius: 8px 8px 0 0; }
+  .icone { width: 8rem; height: 8rem; }
+  h2 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.75rem); font-weight: 800; }
+  .resume { margin-top: 0.9rem; }
+  .discret { margin-top: 0.75rem; }
+  .liens { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.4rem; }
+  .liens .bouton { background: var(--encre); color: var(--fond); }
+  @media (max-width: 56rem) { section { grid-template-columns: minmax(0, 1fr); } .visuel:has(img:not(.icone)) { padding: 1.25rem 1.25rem 0; } }
+</style>

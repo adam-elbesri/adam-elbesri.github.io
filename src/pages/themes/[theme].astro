@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListeArticles from '../../components/ListeArticles.astro';
+import { getArticles } from '../../data/site';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  const themes = [...new Set(articles.flatMap((a) => a.data.themes))];
+  return themes.map((theme) => ({
+    params: { theme },
+    props: { articles: articles.filter((a) => a.data.themes.includes(theme)) },
+  }));
+}
+const { theme } = Astro.params;
+const { articles } = Astro.props;
+---
+<Base titre={`Articles sur le thème ${theme}`} description={`Tutoriels et découvertes sur le thème ${theme}.`}>
+  <div slot="tete"><h1>Thème : {theme}</h1></div>
+  <ListeArticles articles={articles} niveau="h2" />
+</Base>

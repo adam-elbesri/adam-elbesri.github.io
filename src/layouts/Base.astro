@@ -1,0 +1,114 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import { site, type Couleur } from '../data/site';
+
+interface Props { titre?: string; description?: string; article?: { date: Date; maj?: Date }; noindex?: boolean; couleur?: Couleur; transition?: string }
+const { titre, description = site.description, article, noindex = false, couleur = 'jaune', transition } = Astro.props;
+const titreComplet = titre ? `${titre} | ${site.nom}` : `${site.nom}, blog de développement web`;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const auteur = { '@type': 'Person', name: site.nom, url: Astro.site?.href, sameAs: [site.github, site.linkedin] };
+const jsonLd = article
+  ? { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: titre, description, url, inLanguage: 'fr',
+      datePublished: article.date.toISOString(), dateModified: (article.maj ?? article.date).toISOString(), author: auteur }
+  : { '@context': 'https://schema.org', '@type': 'WebSite', name: site.nom, description: site.description, url: Astro.site?.href, inLanguage: 'fr', author: auteur };
+
+const nav = [
+  { href: '/', nom: 'Blog', actif: Astro.url.pathname === '/' || /^\/(articles|themes)\//.test(Astro.url.pathname) },
+  { href: '/projets/', nom: 'Projets', actif: Astro.url.pathname.startsWith('/projets') },
+  { href: '/cv/', nom: 'CV', actif: Astro.url.pathname.startsWith('/cv') },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <script is:inline>
+      try { const m = localStorage.getItem('mode'); if (m === 'clair' || m === 'sombre') document.documentElement.dataset.mode = m; } catch {}
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={site.nom} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={titre ?? titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <div class:list={['aplat', 'entete', couleur]}>
+      <header class="cadre">
+        <a class="nom" href="/">{site.nom}</a>
+        <nav aria-label="Navigation principale">
+          {nav.map((l) => <a href={l.href} aria-current={l.actif ? 'true' : undefined}>{l.nom}</a>)}
+          <button type="button" id="mode" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
+          </button>
+        </nav>
+      </header>
+    </div>
+    <main id="contenu">
+      <div class:list={['aplat', couleur]} style={transition && `view-transition-name: ${transition}`}>
+        <div class="cadre tete"><slot name="tete" /></div>
+      </div>
+      <div class="cadre page"><slot /></div>
+    </main>
+    <footer class="pied">
+      <div class="cadre">
+        <p>{site.nom}, développeur à Paris</p>
+        <p class="liens"><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><a href="/rss.xml">Flux RSS</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
+<script>
+  const bouton = document.getElementById('mode') as HTMLButtonElement;
+  const racine = document.documentElement;
+  const systeme = matchMedia('(prefers-color-scheme: dark)');
+  const sombre = () => (racine.dataset.mode ? racine.dataset.mode === 'sombre' : systeme.matches);
+  const nommer = () => {
+    const nom = sombre() ? 'Passer en mode clair' : 'Passer en mode sombre';
+    bouton.setAttribute('aria-label', nom);
+    bouton.title = nom;
+  };
+  bouton.addEventListener('click', () => {
+    racine.dataset.mode = sombre() ? 'clair' : 'sombre';
+    try { localStorage.setItem('mode', racine.dataset.mode); } catch {}
+    nommer();
+  });
+  systeme.addEventListener('change', nommer);
+  nommer();
+  bouton.hidden = false;
+</script>
+<style>
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; padding-block: 1rem; }
+  .nom { font: 800 1.25rem var(--titre); letter-spacing: -0.01em; text-decoration: none; }
+  nav { display: flex; align-items: center; gap: clamp(0.9rem, 3vw, 1.5rem); }
+  #mode { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.7rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 50%; }
+  #mode[hidden] { display: none; }
+  #mode:hover { background: rgb(35 25 66 / 0.12); }
+  nav a { text-decoration: none; padding-block: 0.55rem 0.4rem; border-bottom: 3px solid transparent; }
+  nav a:hover, nav a[aria-current] { border-color: currentColor; }
+  nav a[aria-current] { font-weight: 650; }
+  @media (max-width: 30rem) {
+    header { column-gap: 0.5rem; }
+    .nom { font-size: 1.1rem; }
+    nav { gap: 0.75rem; font-size: 1rem; }
+  }
+  .tete { padding-block: clamp(1.5rem, 3.5vw, 2.75rem) clamp(2.25rem, 4.5vw, 3.5rem); }
+  .pied { background: var(--encre-fixe); color: #fff; padding-block: 2rem; }
+  .pied .cadre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+  .pied a { color: inherit; }
+  .liens { display: flex; gap: 1.5rem; }
+</style>

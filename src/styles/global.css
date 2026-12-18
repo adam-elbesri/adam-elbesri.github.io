@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light dark;
+  --encre-fixe: #231942;
+  --jaune: #ffd84d;
+  --rose: #ffa9cb;
+  --menthe: #8fe3c0;
+  --ciel: #9fcbff;
+  --fond: light-dark(#ffffff, #17102e);
+  --encre: light-dark(#231942, #f1edfb);
+  --discret: light-dark(#625a7c, #b4abd0);
+  --lien: light-dark(#5b2bd9, #c9b6ff);
+  --trait: light-dark(#dcd7e8, #3b3160);
+  --code: light-dark(#f4f1fa, #231942);
+  --titre: 'Bricolage Grotesque Variable', sans-serif;
+  --texte: 'Instrument Sans Variable', sans-serif;
+  --mono: 'JetBrains Mono Variable', monospace;
+}
+html[data-mode='clair'] { color-scheme: light; }
+html[data-mode='sombre'] { color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+code, pre, .commande { font-variant-ligatures: none; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
+/* Un article ouvert depuis la liste : son bloc coloré s'agrandit jusqu'à devenir l'en-tête. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html { scroll-behavior: smooth; }
+}
+::view-transition-group(*) { animation-duration: 0.35s; }
+body {
+  margin: 0; background: var(--fond); color: var(--encre);
+  font: 1.0625rem/1.65 var(--texte);
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+main { flex: 1; }
+.cadre { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--titre); line-height: 1.08; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.3rem, 1.5rem + 3.6vw, 4.25rem); font-weight: 800; }
+h2 { font-size: clamp(1.6rem, 1.35rem + 1vw, 2.1rem); font-weight: 750; }
+h3 { font-size: 1.25rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--lien); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.discret { color: var(--discret); }
+
+/* Aplats de couleur : le texte y reste toujours à l'encre, même en mode sombre. */
+.jaune { --aplat: var(--jaune); }
+.rose { --aplat: var(--rose); }
+.menthe { --aplat: var(--menthe); }
+.ciel { --aplat: var(--ciel); }
+.aplat { background: var(--aplat); color: var(--encre-fixe); }
+.aplat a { color: inherit; }
+
+.commande {
+  display: inline-block; max-width: 100%; font-family: var(--mono); font-size: 0.95rem; line-height: 1.5;
+  background: var(--encre-fixe); color: #fff; padding: 0.7rem 1rem; border-radius: 6px; overflow-wrap: anywhere;
+}
+.bouton {
+  display: inline-block; font: 600 1rem/1.4 var(--texte); text-decoration: none; cursor: pointer;
+  background: var(--encre-fixe); color: #fff; border: 0; border-radius: 6px; padding: 0.7rem 1.1rem;
+}
+.bouton:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evitement { position: absolute; left: -999px; }
+.evitement:focus { left: 1rem; top: 1rem; background: var(--encre-fixe); color: #fff; padding: 0.5rem 1rem; z-index: 1; }
+.page { padding-block: clamp(2rem, 4vw, 3.25rem) clamp(4rem, 9vw, 7rem); }
+.intro { max-width: 38rem; margin-top: 1.25rem; font-size: 1.2rem; line-height: 1.55; }
+
+@page { size: A4; margin: 9mm 13mm; }
+@media print {
+  html, html[data-mode] { color-scheme: light; }
+  .entete, .pied, .ecran { display: none !important; }
+  body { font-size: 8.5pt; line-height: 1.28; }
+  .aplat { background: none; }
+  .page, .tete { padding: 0 !important; }
+  .cadre { width: 100%; }
+  h1 { font-size: 20pt; }
+}

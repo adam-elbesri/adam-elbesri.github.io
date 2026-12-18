@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import ListeArticles from '../components/ListeArticles.astro';
+import { experiences } from '../data/cv';
+import { getArticles } from '../data/site';
+const articles = await getArticles();
+const themes = [...new Set(articles.flatMap((a) => a.data.themes))].sort();
+const clients = experiences.flatMap((e) => (e.logo ? [{ nom: e.client.split(',')[0], Logo: e.logo }] : []));
+---
+<Base>
+  <div slot="tete">
+    <h1>Ce que j’ai appris, écrit pour pouvoir le refaire.</h1>
+    <p class="intro">
+      Je suis développeur Symfony et React à Paris. Je publie ici mes tutoriels et mes découvertes,
+      avec la commande ou l’idée à retenir bien en vue.
+    </p>
+  </div>
+  <section aria-labelledby="titre-articles">
+    <h2 id="titre-articles">Articles</h2>
+    <ListeArticles articles={articles} />
+    {themes.length > 0 && (
+      <p class="themes"><span>Par thème :</span> {themes.map((t) => <a href={`/themes/${t}/`}>{t}</a>)}</p>
+    )}
+  </section>
+  <section aria-labelledby="titre-clients">
+    <h2 id="titre-clients">J’ai travaillé pour</h2>
+    <ul class="clients">
+      {clients.map(({ nom, Logo }) => (
+        <li><span class="lecteur">{nom}</span><Logo class="logo" aria-hidden="true" /></li>
+      ))}
+    </ul>
+    <p><a href="/cv/">Voir le détail des missions dans mon CV</a></p>
+  </section>
+</Base>
+<style>
+  h1 { max-width: 19ch; font-size: clamp(2.6rem, 1.5rem + 4.6vw, 5rem); line-height: 1; letter-spacing: -0.035em; }
+  .intro { margin-top: 1.4rem; }
+  section + section { margin-top: clamp(4rem, 9vw, 6.5rem); }
+  .themes { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.75rem; }
+  .clients { list-style: none; padding: 0; margin: 2rem 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem clamp(1.5rem, 5vw, 4rem); align-items: center; }
+  .logo { display: block; width: 100%; height: 5rem; }
+  @media (max-width: 48rem) { .clients { grid-template-columns: repeat(2, 1fr); } .logo { height: 4rem; } }
+</style>
