@@ -3,6 +3,7 @@ import '@fontsource-variable/bricolage-grotesque/wght.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
+import Consentement from '../components/Consentement.astro';
 import { site, type Couleur } from '../data/site';
 
 interface Props { titre?: string; description?: string; article?: { date: Date; maj?: Date }; noindex?: boolean; couleur?: Couleur; transition?: string }
@@ -48,6 +49,7 @@ const nav = [
   </head>
   <body>
     <a class="evitement" href="#contenu">Aller au contenu</a>
+    <Consentement />
     <div class:list={['aplat', 'entete', couleur]}>
       <header class="cadre">
         <a class="nom" href="/">{site.nom}</a>
@@ -68,7 +70,7 @@ const nav = [
     <footer class="pied">
       <div class="cadre">
         <p>{site.nom}, développeur à Paris</p>
-        <p class="liens"><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><a href="/rss.xml">Flux RSS</a></p>
+        <p class="liens"><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><a href="/rss.xml">Flux RSS</a><a href="/confidentialite/">Confidentialité</a><button type="button" data-cookies>Gérer les cookies</button></p>
       </div>
     </footer>
   </body>
@@ -111,5 +113,7 @@ const nav = [
   .pied { background: var(--encre-fixe); color: #fff; padding-block: 2rem; }
   .pied .cadre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
   .pied a { color: inherit; }
-  .liens { display: flex; gap: 1.5rem; }
+  .liens { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .liens button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px; text-underline-offset: 0.2em; cursor: pointer; }
+  .liens button:hover { text-decoration-thickness: 3px; }
 </style>

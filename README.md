@@ -32,5 +32,6 @@ Un brouillon n'apparaît pas sur le site, mais son fichier reste lisible dans ce
 
 - Projets : `src/data/projets.ts`
 - CV : `src/data/cv.ts`
+- Google Analytics et bandeau cookies : `src/components/Consentement.astro` (inactif avec `npm run dev`)
 - Couleurs et polices : `src/styles/global.css` (chaque article reçoit automatiquement une des quatre couleurs)
 - Logos des clients : `src/assets/clients/`, en SVG, avec `currentColor` pour les parties qui doivent s'adapter au mode sombre

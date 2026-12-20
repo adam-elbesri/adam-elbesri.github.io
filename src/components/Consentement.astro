@@ -1,0 +1,93 @@
+---
+// Mesure d'audience : rien n'est chargé depuis Google avant un « Accepter ».
+---
+<section id="consentement" class="ecran" aria-label="Cookies de mesure d’audience" hidden>
+  <div class="cadre">
+    <p>Avec votre accord, Google Analytics dépose des cookies pour compter les visites. Si vous refusez, le site marche de la même façon. <a href="/confidentialite/">En savoir plus</a></p>
+    <div class="choix">
+      <button type="button" class="bouton" data-choix="non">Refuser</button>
+      <button type="button" class="bouton" data-choix="oui">Accepter</button>
+    </div>
+  </div>
+</section>
+<script>
+  const GA = 'G-19VF3162V5';
+  // Clé propre au blog : le site Examen civique partage le même domaine et demande son propre accord.
+  const CLE = 'consentement-blog';
+  const SIX_MOIS = 182 * 24 * 3600 * 1000; // au-delà, on redemande
+  const bandeau = document.getElementById('consentement')!;
+  const w = window as unknown as { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+  let origine: HTMLElement | null = null;
+
+  function lire(): string | null {
+    try {
+      const garde = JSON.parse(localStorage.getItem(CLE) ?? 'null');
+      return garde && Date.now() - garde.date < SIX_MOIS ? garde.choix : null;
+    } catch { return null; }
+  }
+
+  function mesurer() {
+    if (w.gtag || !import.meta.env.PROD) return;
+    const file: unknown[] = (w.dataLayer ??= []);
+    // gtag.js attend l'objet arguments, pas un tableau
+    w.gtag = function () { file.push(arguments); };
+    w.gtag('js', new Date());
+    w.gtag('config', GA, {
+      cookie_expires: SIX_MOIS / 1000,
+      cookie_update: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA}`;
+    document.head.append(script);
+  }
+
+  function effacerCookies() {
+    for (const nom of document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('_ga'))) {
+      for (const domaine of ['', `; domain=${location.hostname}`, `; domain=.${location.hostname}`]) {
+        document.cookie = `${nom}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domaine}`;
+      }
+    }
+  }
+
+  function afficher(ouvert: boolean) {
+    bandeau.hidden = !ouvert;
+    // Réserve la hauteur du bandeau pour que rien ne reste caché dessous
+    document.documentElement.style.setProperty('--consentement', ouvert ? `${bandeau.offsetHeight}px` : '0px');
+  }
+
+  bandeau.addEventListener('click', (e) => {
+    const choix = (e.target as HTMLElement).dataset.choix;
+    if (!choix) return;
+    try { localStorage.setItem(CLE, JSON.stringify({ choix, date: Date.now() })); } catch { /* redemandé à la prochaine page */ }
+    afficher(false);
+    if (choix === 'oui') mesurer();
+    else {
+      effacerCookies();
+      if (w.gtag) { location.reload(); return; } // arrête le suivi déjà lancé
+    }
+    origine?.focus();
+  });
+  addEventListener('resize', () => { if (!bandeau.hidden) afficher(true); });
+
+  document.querySelectorAll<HTMLElement>('[data-cookies]').forEach((b) => b.addEventListener('click', () => {
+    origine = b;
+    afficher(true);
+    bandeau.querySelector('button')!.focus();
+  }));
+
+  const choix = lire();
+  if (choix === 'oui') mesurer();
+  if (choix === null) afficher(true);
+</script>
+<style>
+  section { position: fixed; inset: auto 0 0; z-index: 2; max-height: 70vh; overflow-y: auto; padding-block: 1rem calc(1rem + env(safe-area-inset-bottom)); background: var(--fond); border-top: 3px solid var(--encre); }
+  section[hidden] { display: none; }
+  .cadre { display: flex; align-items: center; justify-content: space-between; gap: 0.9rem 2.5rem; }
+  p { max-width: 44rem; font-size: 1rem; line-height: 1.5; }
+  .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; flex: none; }
+  .bouton { background: var(--encre); color: var(--fond); }
+  @media (max-width: 48rem) { .cadre { display: grid; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base titre="Confidentialité et cookies" couleur="ciel" description="Quelles données ce blog utilise, à quoi servent les cookies de mesure d’audience et comment changer d’avis.">
+  <div slot="tete">
+    <h1>Confidentialité et cookies</h1>
+    <p class="intro">Vous pouvez lire tout le blog sans accepter de cookies.</p>
+  </div>
+  <div class="texte">
+    <h2>Ce qui reste sur votre appareil</h2>
+    <p>Le mode clair ou sombre et votre choix sur les cookies sont enregistrés dans votre navigateur. Le blog ne les envoie nulle part.</p>
+    <h2>La mesure d’audience</h2>
+    <p>Si vous acceptez, le blog utilise Google Analytics pour savoir combien de personnes le visitent et quelles pages elles lisent.</p>
+    <ul>
+      <li><strong>Base légale :</strong> votre consentement.</li>
+      <li><strong>Données :</strong> pages vues, défilement et clics vers d’autres sites, date, type d’appareil et de navigateur, zone géographique approximative, site de provenance, identifiant stocké dans un cookie.</li>
+      <li><strong>Destinataires :</strong> {site.nom} et Google, qui peut traiter ces données hors de l’Union européenne. Voir les <a href="https://policies.google.com/privacy?hl=fr">règles de confidentialité de Google</a>.</li>
+      <li><strong>Durée des cookies :</strong> six mois au maximum. Ils s’appellent <code>_ga</code> et <code>_ga_</code> suivi d’un identifiant.</li>
+    </ul>
+    <p>Tant que vous n’avez pas accepté, rien n’est chargé depuis Google. Votre choix est gardé six mois, puis le blog vous le redemande.</p>
+    <p>Le site <a href="/examencivique/">Examen civique</a> est sur le même domaine : il demande votre accord séparément, mais utilise les mêmes cookies et la même mesure d’audience.</p>
+    <h2>Changer d’avis</h2>
+    <p>Vous pouvez modifier votre choix à tout moment. Si vous refusez, les cookies de mesure d’audience sont supprimés.</p>
+    <p><button type="button" class="bouton" data-cookies>Gérer les cookies</button></p>
+    <h2>L’hébergement</h2>
+    <p>Le blog est hébergé par GitHub Pages, qui enregistre l’adresse IP des visiteurs pour des raisons de sécurité. Voir la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>.</p>
+    <h2>Vos droits et le contact</h2>
+    <p>Pour demander l’accès à vos données ou leur suppression, écrivez à {site.nom} sur <a href={site.linkedin}>LinkedIn</a>. Vous pouvez aussi adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
+  </div>
+</Base>
+<style>
+  .texte { max-width: 44rem; }
+  h2 { margin-top: 2.5rem; }
+  h2:first-child { margin-top: 0; }
+  p, ul { margin-top: 1rem; }
+  ul { margin-bottom: 0; padding-left: 1.25rem; }
+  li + li { margin-top: 0.5rem; }
+  .bouton { background: var(--encre); color: var(--fond); }
+</style>
